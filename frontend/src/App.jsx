@@ -112,7 +112,8 @@ function App() {
         formData.append("file", currentFile);
       }
 
-      const res = await fetch('/api/research/process', {
+      const apiBase = import.meta.env.VITE_API_URL || '';
+      const res = await fetch(`${apiBase}/api/research/process`, {
         method: 'POST',
         body: formData
       });
