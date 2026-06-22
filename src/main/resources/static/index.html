@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Research Assistant</title>
+    <meta name="description" content="An AI-powered assistant for summarizing and suggesting research topics.">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1>AI Research Assistant</h1>
+            <p>Accelerate your research with advanced AI capabilities.</p>
+        </header>
+
+        <main class="main-content">
+            <div class="card">
+                <div class="input-group">
+                    <label for="operationSelect">Select Operation</label>
+                    <select id="operationSelect">
+                        <option value="summarize">Summarize Content</option>
+                        <option value="suggest">Suggest Related Topics</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="contentInput">Source Content</label>
+                    <textarea id="contentInput" rows="8" placeholder="Paste the text you want to analyze here..."></textarea>
+                </div>
+
+                <button id="processBtn" class="primary-btn">
+                    <span class="btn-text">Process Content</span>
+                    <div class="spinner hidden"></div>
+                </button>
+            </div>
+
+            <div id="resultContainer" class="card result-card hidden">
+                <div class="result-header">
+                    <h2>Results</h2>
+                    <button id="copyBtn" class="icon-btn" title="Copy to clipboard">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div id="resultContent" class="result-content"></div>
+            </div>
+        </main>
+        
+        <div id="toast" class="toast hidden"></div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>

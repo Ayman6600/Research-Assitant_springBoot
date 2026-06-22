@@ -1,0 +1,12 @@
+spring.application.name=research-assistant
+gemini.api.url=https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=
+gemini.api.key=YOUR_GEMINI_API_KEY
+
+# Clerk Authentication Configuration
+clerk.publishable.key=YOUR_CLERK_PUBLISHABLE_KEY
+clerk.secret.key=YOUR_CLERK_SECRET_KEY
+
+# Multipart upload limits
+spring.servlet.multipart.max-file-size=50MB
+spring.servlet.multipart.max-request-size=50MB
+server.tomcat.max-http-form-post-size=50MB
