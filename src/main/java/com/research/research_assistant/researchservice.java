@@ -89,6 +89,25 @@ public class researchservice {
             case "suggest":
                 prompt.append("Based on the following content, suggest related topics and further reading:\n\n");
                 break;
+            case "dialectic":
+                prompt.append("Perform a thorough Dialectical & Multi-Perspective Analysis on the following content. ")
+                      .append("Your response MUST be a single, valid JSON object with the following structure:\n")
+                      .append("{\n")
+                      .append("  \"claims\": [\n")
+                      .append("    { \"claim\": \"central claim or assertion\", \"pro\": \"supporting arguments and evidence\", \"con\": \"refutations, caveats, or counter-arguments\" }\n")
+                      .append("  ],\n")
+                      .append("  \"perspectives\": {\n")
+                      .append("    \"optimistic\": \"a supportive, highly forward-looking perspective on the topic\",\n")
+                      .append("    \"critical\": \"a skeptical, devil's advocate critique\",\n")
+                      .append("    \"empirical\": \"a scientific, data-driven, evidence-centric perspective\",\n")
+                      .append("    \"actionable\": \"a practical, real-world implementation lens\"\n")
+                      .append("  },\n")
+                      .append("  \"fallacies\": [\"detected fallacy or gap 1\", ...],\n")
+                      .append("  \"synthesis\": \"overall dialectical synthesis and resolution\"\n")
+                      .append("}\n\n")
+                      .append("Provide only the raw JSON. Do not include markdown code block formatting (like ```json ... ```) or any trailing explanations outside the JSON object.\n\n")
+                      .append("Content:\n");
+                break;
             default:
                 throw new IllegalArgumentException("Unknown operation: " + request.getOperation());
         }

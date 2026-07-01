@@ -1,6 +1,166 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Show, SignInButton, SignUpButton, UserButton, useUser } from "@clerk/react";
-import { Send, Plus, Search, Bookmark, History, Copy, Check, MessageSquare, Volume2, Square, Trash2, Paperclip, X, BookOpen, Sparkles, Zap } from "lucide-react";
+import { Send, Plus, Search, Bookmark, History, Copy, Check, MessageSquare, Volume2, Square, Trash2, Paperclip, X, BookOpen, Sparkles, Zap, AlertTriangle, TrendingUp, ThumbsDown } from "lucide-react";
+
+const parseDialecticContent = (content) => {
+  if (!content) return null;
+  try {
+    let cleanContent = content.trim();
+    if (cleanContent.startsWith('```json')) {
+      cleanContent = cleanContent.substring(7);
+    } else if (cleanContent.startsWith('```')) {
+      cleanContent = cleanContent.substring(3);
+    }
+    if (cleanContent.endsWith('```')) {
+      cleanContent = cleanContent.substring(0, cleanContent.length - 3);
+    }
+    const parsed = JSON.parse(cleanContent.trim());
+    if (parsed.claims && parsed.perspectives) {
+      return parsed;
+    }
+    return null;
+  } catch (e) {
+    return null;
+  }
+};
+
+function DialecticDashboard({ data }) {
+  const [activeTab, setActiveTab] = useState('debate'); // 'debate', 'perspectives', 'synthesis'
+  const { claims = [], perspectives = {}, fallacies = [], synthesis = '' } = data;
+
+  return (
+    <div className="dialectic-dashboard">
+      <div className="dialectic-header">
+        <Sparkles className="header-icon" size={18} />
+        <span className="header-title">Dialectical Perspective Matrix</span>
+      </div>
+      
+      <div className="dialectic-tabs">
+        <button 
+          className={`dialectic-tab-btn ${activeTab === 'debate' ? 'active' : ''}`}
+          onClick={() => setActiveTab('debate')}
+        >
+          <MessageSquare size={14} />
+          Debate Grid ({claims.length})
+        </button>
+        <button 
+          className={`dialectic-tab-btn ${activeTab === 'perspectives' ? 'active' : ''}`}
+          onClick={() => setActiveTab('perspectives')}
+        >
+          <Zap size={14} />
+          Perspective Lenses
+        </button>
+        <button 
+          className={`dialectic-tab-btn ${activeTab === 'synthesis' ? 'active' : ''}`}
+          onClick={() => setActiveTab('synthesis')}
+        >
+          <BookOpen size={14} />
+          Synthesis & Fallacies
+        </button>
+      </div>
+
+      <div className="dialectic-body">
+        {activeTab === 'debate' && (
+          <div className="tab-pane debate-pane">
+            <div className="claims-grid">
+              {claims.map((item, idx) => (
+                <div key={idx} className="claim-card">
+                  <div className="claim-title-container">
+                    <span className="claim-badge">Claim {idx + 1}</span>
+                    <h4 className="claim-title">{item.claim}</h4>
+                  </div>
+                  <div className="debate-columns">
+                    <div className="debate-column pro-column">
+                      <div className="column-header">
+                        <span className="indicator-dot pro-dot"></span>
+                        <span>Supporting Evidence (Thesis)</span>
+                      </div>
+                      <p className="column-text">{item.pro}</p>
+                    </div>
+                    <div className="debate-column con-column">
+                      <div className="column-header">
+                        <span className="indicator-dot con-dot"></span>
+                        <span>Refutations / Caveats (Antithesis)</span>
+                      </div>
+                      <p className="column-text">{item.con}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'perspectives' && (
+          <div className="tab-pane perspectives-pane">
+            <div className="perspectives-grid">
+              <div className="perspective-card opt-card">
+                <div className="perspective-card-header">
+                  <Sparkles size={16} className="opt-icon" />
+                  <span>Optimistic Lens</span>
+                </div>
+                <p>{perspectives.optimistic || 'No data'}</p>
+              </div>
+              
+              <div className="perspective-card crit-card">
+                <div className="perspective-card-header">
+                  <ThumbsDown size={16} className="crit-icon" />
+                  <span>Critical / Skeptical</span>
+                </div>
+                <p>{perspectives.critical || 'No data'}</p>
+              </div>
+
+              <div className="perspective-card emp-card">
+                <div className="perspective-card-header">
+                  <TrendingUp size={16} className="emp-icon" />
+                  <span>Empirical / Scientific</span>
+                </div>
+                <p>{perspectives.empirical || 'No data'}</p>
+              </div>
+
+              <div className="perspective-card act-card">
+                <div className="perspective-card-header">
+                  <Zap size={16} className="act-icon" />
+                  <span>Actionable / Practical</span>
+                </div>
+                <p>{perspectives.actionable || 'No data'}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'synthesis' && (
+          <div className="tab-pane synthesis-pane">
+            <div className="synthesis-section">
+              <h4 className="synthesis-title">
+                <BookOpen size={16} />
+                Dialectical Synthesis
+              </h4>
+              <p className="synthesis-text">{synthesis || 'No synthesis generated'}</p>
+            </div>
+
+            {fallacies && fallacies.length > 0 && (
+              <div className="fallacies-section">
+                <h4 className="fallacies-title">
+                  <AlertTriangle size={16} />
+                  Logical Fallacies & Gaps Detected
+                </h4>
+                <ul className="fallacies-list">
+                  {fallacies.map((fallacy, idx) => (
+                    <li key={idx} className="fallacy-item">
+                      <span className="fallacy-bullet">•</span>
+                      <span className="fallacy-text">{fallacy}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function App() {
   const { user } = useUser();
@@ -64,7 +224,12 @@ function App() {
       ? input + (selectedFile ? ` [File: ${selectedFile.name}]` : '')
       : `[Uploaded file: ${selectedFile.name}]`;
 
-    const userMessage = { id: Date.now().toString(), role: 'user', content: displayContent };
+    const userMessage = { 
+      id: Date.now().toString(), 
+      role: 'user', 
+      content: displayContent,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
     
     const currentInput = input;
     const currentFile = selectedFile;
@@ -119,7 +284,12 @@ function App() {
       });
       
       const text = await res.text();
-      const aiMessage = { id: (Date.now() + 1).toString(), role: 'ai', content: text };
+      const aiMessage = { 
+        id: (Date.now() + 1).toString(), 
+        role: 'ai', 
+        content: text,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
       
       setChats(prev => {
         const updatedChats = [...prev];
@@ -134,7 +304,12 @@ function App() {
         return updatedChats;
       });
     } catch (err) {
-      const errorMessage = { id: (Date.now() + 1).toString(), role: 'ai', content: "Failed to connect to the server." };
+      const errorMessage = { 
+        id: (Date.now() + 1).toString(), 
+        role: 'ai', 
+        content: "Failed to connect to the server.",
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
       setChats(prev => {
         const updatedChats = [...prev];
         const chatIndex = updatedChats.findIndex(c => c.id === activeChatId);
@@ -199,7 +374,15 @@ function App() {
     }
     
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
+    let speakText = text;
+    try {
+      const parsed = parseDialecticContent(text);
+      if (parsed && parsed.synthesis) {
+        speakText = `Here is the dialectical synthesis: ${parsed.synthesis}`;
+      }
+    } catch (e) {}
+    
+    const utterance = new SpeechSynthesisUtterance(speakText);
     utterance.onend = () => setSpeakingId(null);
     setSpeakingId(id);
     window.speechSynthesis.speak(utterance);
@@ -356,38 +539,52 @@ function App() {
                   <p>Choose an operation and type your request or upload a document to begin.</p>
                 </div>
               ) : (
-                messages.map((msg) => (
-                  <div key={msg.id} className={`message ${msg.role}`}>
-                    <div className="avatar">
-                      {msg.role === 'user' ? (
-                        user?.imageUrl ? (
-                          <img src={user.imageUrl} alt="U" className="avatar-img" />
+                messages.map((msg) => {
+                  const dialecticData = parseDialecticContent(msg.content);
+                  return (
+                    <div key={msg.id} className={`message ${msg.role}`}>
+                      <div className="avatar">
+                        {msg.role === 'user' ? (
+                          user?.imageUrl ? (
+                            <img src={user.imageUrl} alt="U" className="avatar-img" />
+                          ) : (
+                            user?.firstName?.charAt(0) || 'U'
+                          )
                         ) : (
-                          user?.firstName?.charAt(0) || 'U'
-                        )
-                      ) : (
-                        'AI'
-                      )}
+                          'AI'
+                        )}
+                      </div>
+                      <div className="message-content">
+                        {dialecticData ? (
+                          <DialecticDashboard data={dialecticData} />
+                        ) : (
+                          <div>{msg.content}</div>
+                        )}
+                        
+                        {msg.timestamp && (
+                          <span className={`message-timestamp ${msg.role === 'user' ? 'user-timestamp' : 'ai-timestamp'}`}>
+                            {msg.timestamp}
+                          </span>
+                        )}
+
+                        {msg.role === 'ai' && (
+                          <div className="actions">
+                            <button className="action-btn" onClick={() => handleCopy(msg.id, msg.content)} title="Copy">
+                              {copiedId === msg.id ? <Check size={16} /> : <Copy size={16} />}
+                            </button>
+                            <button className="action-btn" onClick={() => handleSpeak(msg.id, msg.content)} title={speakingId === msg.id ? "Stop" : "Speak"}>
+                              {speakingId === msg.id ? <Square size={16} fill="currentColor" /> : <Volume2 size={16} />}
+                            </button>
+                            <button className="action-btn save-action-btn" onClick={() => handleSave(msg)}>
+                              <Bookmark size={14} />
+                              Save to Workspace
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                    <div className="message-content">
-                      <div>{msg.content}</div>
-                      {msg.role === 'ai' && (
-                        <div className="actions">
-                          <button className="action-btn" onClick={() => handleCopy(msg.id, msg.content)} title="Copy">
-                            {copiedId === msg.id ? <Check size={16} /> : <Copy size={16} />}
-                          </button>
-                          <button className="action-btn" onClick={() => handleSpeak(msg.id, msg.content)} title={speakingId === msg.id ? "Stop" : "Speak"}>
-                            {speakingId === msg.id ? <Square size={16} fill="currentColor" /> : <Volume2 size={16} />}
-                          </button>
-                          <button className="action-btn save-action-btn" onClick={() => handleSave(msg)}>
-                            <Bookmark size={14} />
-                            Save to Workspace
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))
+                  );
+                })
               )}
               {isLoading && (
                 <div className="message ai">
@@ -461,6 +658,7 @@ function App() {
                 >
                   <option value="summarize">Summarize Content</option>
                   <option value="suggest">Suggest Related Topics</option>
+                  <option value="dialectic">Dialectical Perspective Matrix</option>
                 </select>
               </div>
             </div>
